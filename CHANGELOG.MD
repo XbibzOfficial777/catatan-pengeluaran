@@ -2,6 +2,20 @@
 
 Semua perubahan penting pada **Catatan Pengeluaran** dicatat di dokumen ini.
 
+## [1.6.0] - 2026-12-05
+
+### Added
+
+- UI Liquid Glass bening (port `@ybouane/liquidglass`): panel glass dengan backdrop blur, bevel, fresnel, specular, dan chromatic fringe pada AppBar, bottom bar, FAB, serta semua kartu (Uang Saku, Total Pengeluaran, Metric, Akun, Anggaran, Tabungan, Pengeluaran/Hutang).
+- Background ambient Liquid Glass (blob orange/mint/sky) agar refraksi glass terbaca di terang dan gelap.
+- Preset glass: clear/bening, frosted, dark, button, magnifier dome, dan pill tab indicator.
+
+### Fixed
+
+- Tabrakan UI/UX: sheet Pengaturan, Pusat Fitur Keuangan, dan Pengingat yang transparan sehingga dashboard menembus — kini opaque dengan background surface.
+- Judul AppBar kepotong ("Cat...") karena 5 tombol aksi — kini 2 aksi langsung + menu overflow.
+- FAB dan bottom bar menutupi konten — padding ListView disesuaikan (atas 96, bawah 180) dan bottom bar menjadi pill glass melayang.
+
 ## [1.5.0] - 2026-08-22
 
 ### Added
