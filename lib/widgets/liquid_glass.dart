@@ -85,20 +85,29 @@ class LiquidGlass extends StatelessWidget {
         child: Stack(
           children: [
             // 1) Backdrop blur — shader u_blurTex equivalent.
-            if (sigma > 0.5)
-              BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-                child: Container(color: fill),
-              )
-            else
-              Container(color: fill),
+            // WAJIB Positioned.fill: Container(color) sebagai child
+            // non-positioned Stack akan mengembang mengikuti constraint
+            // longgar (mis. slot bottomNavigationBar) sehingga panel
+            // jadi oval raksasa setinggi layar (bug v1.6.0).
+            // Hanya Padding(child) yang boleh menentukan ukuran Stack.
+            Positioned.fill(
+              child: sigma > 0.5
+                  ? BackdropFilter(
+                      filter: ImageFilter.blur(
+                        sigmaX: sigma,
+                        sigmaY: sigma,
+                      ),
+                      child: Container(color: fill),
+                    )
+                  : Container(color: fill),
+            ),
             // 2) Bevel / fresnel / specular / chromatic painter.
             Positioned.fill(
               child: CustomPaint(
                 painter: _LiquidGlassPainter(config: config, isDark: isDark),
               ),
             ),
-            // 3) Content.
+            // 3) Content — satu-satunya penentu ukuran panel.
             Padding(padding: padding, child: child),
           ],
         ),
@@ -364,7 +373,9 @@ class LiquidGlassBottomBar extends StatelessWidget {
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
-        child: LiquidGlass(
+        child: SizedBox(
+          height: 64,
+          child: LiquidGlass(
           config: LiquidGlassConfig.pill,
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           child: Row(
@@ -379,6 +390,7 @@ class LiquidGlassBottomBar extends StatelessWidget {
                   ),
                 ),
             ],
+          ),
           ),
         ),
       ),

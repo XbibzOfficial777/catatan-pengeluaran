@@ -128,6 +128,60 @@ void main() {
       expect(selected, 1);
     });
 
+    testWidgets('LiquidGlass in bottomNavigationBar does not expand to full screen (v1.6.0 oval bug)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: const Center(child: Text('Konten')),
+            bottomNavigationBar: LiquidGlassBottomBar(
+              selectedIndex: 0,
+              onDestinationSelected: (_) {},
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  label: 'Ringkasan',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.receipt_outlined),
+                  label: 'Pengeluaran',
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      final barSize = tester.getSize(find.byType(LiquidGlassBottomBar));
+      // Bar harus setinggi pill (~64 + padding), bukan setinggi layar.
+      expect(barSize.height, lessThan(120));
+      expect(barSize.width, lessThanOrEqualTo(360));
+      expect(find.text('Konten'), findsOneWidget);
+    });
+
+    testWidgets('LiquidGlassCard in ListView sizes to content, not viewport', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ListView(
+              children: const [
+                LiquidGlassCard(child: Text('Kartu pendek')),
+                SizedBox(height: 8),
+                LiquidGlassCard(child: Text('Kartu kedua')),
+              ],
+            ),
+          ),
+        ),
+      );
+      final cardSize = tester.getSize(find.text('Kartu pendek'));
+      expect(cardSize.height, lessThan(120));
+    });
+
     testWidgets('LiquidGlassAppBar fits narrow screen without overflow', (
       tester,
     ) async {

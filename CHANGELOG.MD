@@ -2,6 +2,12 @@
 
 Semua perubahan penting pada **Catatan Pengeluaran** dicatat di dokumen ini.
 
+## [1.6.1] - 2026-12-05
+
+### Fixed
+
+- Bug oval raksasa v1.6.0: panel Liquid Glass mengembang setinggi layar di slot bottom bar karena `Container` ikut menentukan ukuran Stack. Kini backdrop blur memakai `Positioned.fill` dan hanya konten yang menentukan ukuran panel; bottom bar dibatasi tinggi 64px.
+
 ## [1.6.0] - 2026-12-05
 
 ### Added
