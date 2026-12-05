@@ -1,8 +1,8 @@
 {
-  "version": "1.6.1",
-  "versionCode": 2022,
-  "baseVersionCode": 22,
-  "releaseNotes": "Hotfix Liquid Glass: panel glass tidak lagi mengembang jadi oval raksasa menutupi layar. Bottom bar kini pill glass setinggi 72px di bagian bawah, konten dashboard terlihat normal.",
+  "version": "1.6.2",
+  "versionCode": 2023,
+  "baseVersionCode": 23,
+  "releaseNotes": "UI jauh lebih ringan: kartu di list tidak lagi memakai blur backdrop berat, scroll mulus di HP low-end. Bottom bar liquid glass kini bisa digeser (swipe kiri/kanan) untuk pindah tab Ringkasan/Pengeluaran/Hutang/Tabungan, selain tap.",
   "universalApkUrl": "https://github.com/XbibzOfficial777/catatan-pengeluaran/releases/latest/download/Catatan-Pengeluaran-universal.apk",
   "arm64ApkUrl": "https://github.com/XbibzOfficial777/catatan-pengeluaran/releases/latest/download/Catatan-Pengeluaran-arm64-v8a.apk"
 }
