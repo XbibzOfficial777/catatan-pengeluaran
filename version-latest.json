@@ -1,8 +1,8 @@
 {
-  "version": "1.5.0",
-  "versionCode": 2020,
-  "baseVersionCode": 20,
-  "releaseNotes": "Rilis fitur finansial terpadu: transaksi cepat dari notifikasi, OCR struk di Android/iOS, batas pengeluaran harian, deteksi transaksi berulang, rekonsiliasi saldo, split bill dengan status peserta, target keuangan, kategori merchant otomatis, laporan bisnis/pajak, dan mode offline-first. Backup XML/HMAC serta ekspor spreadsheet diperluas.",
+  "version": "1.6.0",
+  "versionCode": 2021,
+  "baseVersionCode": 21,
+  "releaseNotes": "UI Liquid Glass bening: AppBar, bottom bar, FAB, dan semua kartu menjadi glass dengan backdrop blur, bevel, fresnel, dan specular. Perbaikan tabrakan UI/UX: sheet Pengaturan/Fitur Keuangan/Pengingat kini opaque, judul AppBar tidak lagi kepotong, dan FAB/bottom bar tidak menutupi konten.",
   "universalApkUrl": "https://github.com/XbibzOfficial777/catatan-pengeluaran/releases/latest/download/Catatan-Pengeluaran-universal.apk",
   "arm64ApkUrl": "https://github.com/XbibzOfficial777/catatan-pengeluaran/releases/latest/download/Catatan-Pengeluaran-arm64-v8a.apk"
 }
