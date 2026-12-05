@@ -23,6 +23,8 @@
 /// put backgrounds in a sibling inside the root"). Use
 /// [LiquidGlassBackground] behind the scaffold so blur/refraction
 /// are visible. See docs/LIQUID_GLASS.md.
+library;
+
 import 'dart:math' as math;
 import 'dart:ui';
 
@@ -153,7 +155,7 @@ class LiquidGlassButton extends StatefulWidget {
     super.key,
     required this.onPressed,
     required this.child,
-    this.config = LiquidGlassConfig.button,
+    this.config = LiquidGlassConfig.buttonPreset,
     this.padding = const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
     this.tint,
   });

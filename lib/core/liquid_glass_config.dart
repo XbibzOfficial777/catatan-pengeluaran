@@ -201,7 +201,7 @@ class LiquidGlassConfig {
 
   /// Button — demo glass-btn (`button: true, cornerRadius: 28,
   /// blurAmount: 0.3, brightness: -0.1`).
-  static const button = LiquidGlassConfig(
+  static const buttonPreset = LiquidGlassConfig(
     blurAmount: 0.30,
     refraction: 0.69,
     chromAberration: 0.05,

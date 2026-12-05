@@ -44,7 +44,7 @@ void main() {
     });
 
     test('button preset enables button mode', () {
-      expect(LiquidGlassConfig.button.button, isTrue);
+      expect(LiquidGlassConfig.buttonPreset.button, isTrue);
     });
 
     test('copyWith preserves unspecified fields', () {
