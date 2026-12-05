@@ -8,6 +8,7 @@ import '../core/palette.dart';
 import '../models/advanced_finance_models.dart';
 import '../models/finance_models.dart';
 import 'entry_actions.dart';
+import 'liquid_glass.dart';
 
 class PageHeading extends StatelessWidget {
   const PageHeading({required this.title, required this.subtitle});
@@ -95,13 +96,8 @@ class MetricCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Container(
+    return LiquidGlassCard(
       padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.outline.withValues(alpha: 0.65)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -231,13 +227,10 @@ class SavingsOverviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final file = goal.photoPath == null ? null : File(goal.photoPath!);
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
+    return LiquidGlassCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(12),
+      child: Row(
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
@@ -296,8 +289,6 @@ class SavingsOverviewCard extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
     );
   }
 }
@@ -340,18 +331,11 @@ class ExpenseTile extends StatelessWidget {
           ),
           child: Icon(Icons.delete_outline_rounded, color: colors.error),
         ),
-        child: Material(
-          color: selected
-              ? colors.primary.withValues(alpha: 0.1)
-              : colors.surface,
-          borderRadius: BorderRadius.circular(12),
-          child: InkWell(
-            onTap: onTap,
-            onLongPress: onLongPress,
-            borderRadius: BorderRadius.circular(12),
-            child: Padding(
-              padding: const EdgeInsets.all(13),
-              child: Row(
+        child: LiquidGlassCard(
+          padding: const EdgeInsets.all(13),
+          tint: selected ? colors.primary : null,
+          onTap: onTap,
+          child: Row(
                 children: [
                   if (selectable)
                     Checkbox(
@@ -410,8 +394,6 @@ class ExpenseTile extends StatelessWidget {
                   ),
                 ],
               ),
-            ),
-          ),
         ),
       ),
     );
@@ -455,16 +437,10 @@ class DebtTile extends StatelessWidget {
           ),
           child: Icon(Icons.delete_outline_rounded, color: colors.error),
         ),
-        child: Material(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(12),
-          child: InkWell(
-            onTap: onTap,
-            onLongPress: onLongPress,
-            borderRadius: BorderRadius.circular(12),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 12, 12, 12),
-              child: Row(
+        child: LiquidGlassCard(
+          padding: const EdgeInsets.fromLTRB(8, 12, 12, 12),
+          onTap: onTap,
+          child: Row(
                 children: [
                   Checkbox(
                     value: entry.isSettled,
@@ -561,8 +537,6 @@ class DebtTile extends StatelessWidget {
                   ),
                 ],
               ),
-            ),
-          ),
         ),
       ),
     );

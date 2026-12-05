@@ -1,0 +1,152 @@
+import 'package:catatan_pengeluaran/core/liquid_glass_config.dart';
+import 'package:catatan_pengeluaran/widgets/liquid_glass.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('LiquidGlassConfig defaults match defaults.ts', () {
+    test('defaults are exact port of @ybouane/liquidglass DEFAULTS', () {
+      const d = LiquidGlassConfig.defaults;
+      expect(d.blurAmount, 0.0);
+      expect(d.refraction, 0.69);
+      expect(d.chromAberration, 0.05);
+      expect(d.edgeHighlight, 0.05);
+      expect(d.specular, 0.0);
+      expect(d.fresnel, 1.0);
+      expect(d.distortion, 0.0);
+      expect(d.cornerRadius, 65);
+      expect(d.zRadius, 40);
+      expect(d.opacity, 1.0);
+      expect(d.saturation, 0.0);
+      expect(d.tintStrength, 0.0);
+      expect(d.brightness, 0.0);
+      expect(d.shadowOpacity, 0.30);
+      expect(d.shadowSpread, 10);
+      expect(d.shadowOffsetY, 1);
+      expect(d.floating, isFalse);
+      expect(d.button, isFalse);
+      expect(d.bevelMode, 0);
+    });
+
+    test('clear preset is bening (blurred, specular, soft shadow)', () {
+      expect(LiquidGlassConfig.clear.blurAmount, greaterThan(0));
+      expect(LiquidGlassConfig.clear.specular, greaterThan(0));
+      expect(LiquidGlassConfig.clear.cornerRadius, lessThan(65));
+    });
+
+    test('magnifier preset is dome with cornerRadius == zRadius', () {
+      expect(LiquidGlassConfig.magnifier.bevelMode, 1);
+      expect(
+        LiquidGlassConfig.magnifier.cornerRadius,
+        LiquidGlassConfig.magnifier.zRadius,
+      );
+      expect(LiquidGlassConfig.magnifier.refraction, 1.2);
+    });
+
+    test('button preset enables button mode', () {
+      expect(LiquidGlassConfig.button.button, isTrue);
+    });
+
+    test('copyWith preserves unspecified fields', () {
+      final c = LiquidGlassConfig.clear.copyWith(blurAmount: 0.5);
+      expect(c.blurAmount, 0.5);
+      expect(c.refraction, LiquidGlassConfig.clear.refraction);
+    });
+  });
+
+  group('LiquidGlass widgets', () {
+    Widget wrap(Widget child) {
+      return MaterialApp(
+        home: Scaffold(
+          body: LiquidGlassBackground(child: Center(child: child)),
+        ),
+      );
+    }
+
+    testWidgets('LiquidGlass renders child with BackdropFilter', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        wrap(const LiquidGlass(child: Text('Halo'))),
+      );
+      expect(find.text('Halo'), findsOneWidget);
+      expect(find.byType(BackdropFilter), findsWidgets);
+      expect(find.byType(LiquidGlass), findsOneWidget);
+    });
+
+    testWidgets('LiquidGlassCard renders and taps', (tester) async {
+      var tapped = false;
+      await tester.pumpWidget(
+        wrap(
+          LiquidGlassCard(
+            onTap: () => tapped = true,
+            child: const Text('Kartu'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Kartu'));
+      expect(tapped, isTrue);
+    });
+
+    testWidgets('LiquidGlassButton renders label', (tester) async {
+      await tester.pumpWidget(
+        wrap(
+          LiquidGlassButton(
+            onPressed: () {},
+            child: const Text('Catat'),
+          ),
+        ),
+      );
+      expect(find.text('Catat'), findsOneWidget);
+    });
+
+    testWidgets('LiquidGlassBottomBar shows destinations', (tester) async {
+      var selected = -1;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            bottomNavigationBar: LiquidGlassBottomBar(
+              selectedIndex: 0,
+              onDestinationSelected: (i) => selected = i,
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  label: 'Ringkasan',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.receipt_outlined),
+                  label: 'Pengeluaran',
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Ringkasan'), findsOneWidget);
+      expect(find.text('Pengeluaran'), findsOneWidget);
+      await tester.tap(find.text('Pengeluaran'));
+      expect(selected, 1);
+    });
+
+    testWidgets('LiquidGlassAppBar fits narrow screen without overflow', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            appBar: LiquidGlassAppBar(
+              title: const Text('Catatan Pengeluaran'),
+              actions: [IconButton(onPressed: () {}, icon: const Icon(Icons.menu))],
+            ),
+            body: const LiquidGlassBackground(),
+          ),
+        ),
+      );
+      expect(find.text('Catatan Pengeluaran'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+}

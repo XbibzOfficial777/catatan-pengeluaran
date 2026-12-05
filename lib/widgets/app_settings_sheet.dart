@@ -130,7 +130,13 @@ class _AppSettingsSheetState extends State<AppSettingsSheet> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return SafeArea(
+    // Opaque background: dulu sheet ini transparan (backgroundColor:
+    // transparent di caller + tanpa Material di sini) sehingga
+    // dashboard di belakang menembus dan bertabrakan (screenshot).
+    return Material(
+      color: colors.surface,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      child: SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(context).height * 0.9,
@@ -371,6 +377,7 @@ class _AppSettingsSheetState extends State<AppSettingsSheet> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

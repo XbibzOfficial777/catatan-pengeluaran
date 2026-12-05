@@ -41,6 +41,8 @@ import 'widgets/savings_sheet.dart';
 import 'widgets/app_settings_sheet.dart';
 import 'widgets/finance_features_sheet.dart';
 import 'widgets/update_and_onboarding_dialogs.dart';
+import 'widgets/liquid_glass.dart';
+import 'core/liquid_glass_config.dart';
 
 import 'package:share_plus/share_plus.dart';
 import 'package:home_widget/home_widget.dart';
@@ -119,7 +121,10 @@ class _CatatanPengeluaranAppState extends State<CatatanPengeluaranApp> {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
-      scaffoldBackgroundColor: isDark ? canvasDark : canvasLight,
+      // Liquid Glass: scaffold transparan, background ambient di belakang
+      // (LiquidGlassBackground) agar blur/refraksi terlihat. Dulu canvas
+      // solid menutupi backdrop sehingga glass tidak terbaca.
+      scaffoldBackgroundColor: Colors.transparent,
       fontFamily: 'CursorGothic',
     );
     return base.copyWith(
@@ -131,14 +136,25 @@ class _CatatanPengeluaranAppState extends State<CatatanPengeluaranApp> {
         surfaceTintColor: Colors.transparent,
       ),
       cardTheme: CardThemeData(
-        color: scheme.surface,
+        color: scheme.surface.withValues(alpha: 0.72),
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: scheme.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: scheme.surface,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+        clipBehavior: Clip.antiAlias,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: scheme.surface,
+        fillColor: scheme.surface.withValues(alpha: 0.55),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 15,
@@ -160,7 +176,7 @@ class _CatatanPengeluaranAppState extends State<CatatanPengeluaranApp> {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: scheme.surface,
+        backgroundColor: Colors.transparent,
         indicatorColor: scheme.primary.withValues(alpha: 0.12),
         labelTextStyle: WidgetStatePropertyAll(
           TextStyle(
@@ -242,18 +258,8 @@ class _SplashScreenState extends State<SplashScreen>
               onThemeModeChanged: widget.onThemeModeChanged,
             )
           : Scaffold(
-              body: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      colors.primary,
-                      colors.primary.withValues(alpha: 0.78),
-                      colors.surface,
-                    ],
-                  ),
-                ),
+              backgroundColor: Colors.transparent,
+              body: LiquidGlassBackground(
                 child: Center(
                   child: AnimatedBuilder(
                     animation: _controller,
@@ -267,20 +273,11 @@ class _SplashScreenState extends State<SplashScreen>
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Container(
-                          width: 92,
-                          height: 92,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.96),
-                            borderRadius: BorderRadius.circular(26),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.14),
-                                blurRadius: 24,
-                                offset: const Offset(0, 12),
-                              ),
-                            ],
+                        LiquidGlass(
+                          config: LiquidGlassConfig.clear.copyWith(
+                            cornerRadius: 26,
                           ),
+                          padding: const EdgeInsets.all(22),
                           child: Icon(
                             Icons.account_balance_wallet_rounded,
                             color: colors.primary,
@@ -288,10 +285,10 @@ class _SplashScreenState extends State<SplashScreen>
                           ),
                         ),
                         const SizedBox(height: 22),
-                        const Text(
+                        Text(
                           'Catatan Pengeluaran',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: colors.onSurface,
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.3,
@@ -301,7 +298,7 @@ class _SplashScreenState extends State<SplashScreen>
                         Text(
                           'Lebih sadar, lebih tertata.',
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.82),
+                            color: colors.onSurface.withValues(alpha: 0.66),
                             fontSize: 13,
                           ),
                         ),
@@ -311,10 +308,10 @@ class _SplashScreenState extends State<SplashScreen>
                           child: LinearProgressIndicator(
                             minHeight: 3,
                             borderRadius: BorderRadius.circular(99),
-                            backgroundColor: Colors.white.withValues(
-                              alpha: 0.2,
+                            backgroundColor: colors.onSurface.withValues(
+                              alpha: 0.15,
                             ),
-                            color: Colors.white,
+                            color: colors.primary,
                           ),
                         ),
                       ],
@@ -1032,7 +1029,8 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       builder: (_) => ReminderSettingsSheet(initialReminders: _reminders),
     );
     if (updated == null || !mounted) return;
@@ -1108,7 +1106,8 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       builder: (_) => ExpenseFormSheet(
         entry: entry,
         imageService: _imageService,
@@ -1135,7 +1134,8 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       builder: (_) => DebtFormSheet(
         entry: entry,
         imageService: _imageService,
@@ -1658,7 +1658,8 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       builder: (_) => CommunicationSheet(entry: entry),
     );
     if (request == null) return;
@@ -1689,7 +1690,8 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       builder: (_) => const CalculatorSheet(),
     );
   }
@@ -1699,7 +1701,8 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       builder: (_) => FinanceFeaturesSheet(
         expenses: _expenses,
         budgets: _budgets,
@@ -1757,7 +1760,8 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
     await showModalBottomSheet<void>(
       context: context,
       useSafeArea: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       isScrollControlled: true,
       builder: (_) => AppSettingsSheet(
         languageCode: _languageCode,
@@ -1999,109 +2003,157 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
     );
   }
 
+  void _openDataTools() {
+    showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      isScrollControlled: true,
+      builder: (_) => DataToolsSheet(
+        onSpreadsheet: _shareSpreadsheet,
+        onPdf: _sharePdf,
+        onBudgets: _openBudgets,
+        onAccounts: _openAccounts,
+        onRecurring: _openRecurring,
+        onAnalytics: _openAnalytics,
+        onPrivacy: _togglePrivacy,
+        privacyEnabled: _privacyEnabled,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 20,
+      // Liquid Glass: konten melayang di atas background ambient,
+      // AppBar & bottom bar jadi pill glass melayang. Padding atas
+      // ListView (96) & bawah (180) mencegah tabrakan dengan
+      // pill AppBar, FAB, dan bottom bar (lihat screenshot tabrakan).
+      extendBodyBehindAppBar: true,
+      extendBody: true,
+      backgroundColor: Colors.transparent,
+      appBar: LiquidGlassAppBar(
         title: Row(
           children: [
             Container(
-              width: 40,
-              height: 40,
+              width: 36,
+              height: 36,
               decoration: BoxDecoration(
-                color: colors.primary,
-                borderRadius: BorderRadius.circular(8),
+                color: colors.primary.withValues(alpha: 0.88),
+                borderRadius: BorderRadius.circular(10),
               ),
               child: const Icon(
                 Icons.account_balance_wallet_rounded,
                 color: Colors.white,
-                size: 21,
+                size: 19,
               ),
             ),
-            const SizedBox(width: 11),
+            const SizedBox(width: 9),
             Flexible(
               child: Text(
                 'Catatan Pengeluaran',
                 overflow: TextOverflow.ellipsis,
+                maxLines: 1,
                 style: TextStyle(
-                  fontWeight: FontWeight.w400,
+                  fontWeight: FontWeight.w700,
                   color: colors.onSurface,
-                  fontSize: 19,
-                  letterSpacing: -0.35,
+                  fontSize: 16,
+                  letterSpacing: -0.3,
                 ),
               ),
             ),
           ],
         ),
+        // Hanya 2 aksi langsung + menu overflow. Dulu 5 IconButton
+        // membuat judul terjepit jadi "Cat..." di layar sempit.
         actions: [
           IconButton(
             tooltip: 'Pengingat jadwal',
             onPressed: _openReminders,
             icon: const Icon(Icons.notifications_none_rounded),
           ),
-          IconButton(
-            tooltip: 'Kalkulator',
-            onPressed: _openCalculator,
-            icon: const Icon(Icons.calculate_outlined),
-          ),
-          IconButton(
-            tooltip: 'Fitur keuangan',
-            onPressed: _openFinanceFeatures,
-            icon: const Icon(Icons.auto_graph_rounded),
-          ),
-          IconButton(
-            tooltip: 'Data dan laporan',
-            onPressed: () => showModalBottomSheet<void>(
-              context: context,
-              useSafeArea: true,
-              backgroundColor: colors.surface,
-              shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-              ),
-              isScrollControlled: true,
-              builder: (_) => DataToolsSheet(
-                onSpreadsheet: _shareSpreadsheet,
-                onPdf: _sharePdf,
-                onBudgets: _openBudgets,
-                onAccounts: _openAccounts,
-                onRecurring: _openRecurring,
-                onAnalytics: _openAnalytics,
-                onPrivacy: _togglePrivacy,
-                privacyEnabled: _privacyEnabled,
-              ),
-            ),
+          PopupMenuButton<String>(
+            tooltip: 'Menu lainnya',
             icon: const Icon(Icons.more_horiz_rounded),
+            onSelected: (value) {
+              switch (value) {
+                case 'calculator':
+                  _openCalculator();
+                case 'finance':
+                  _openFinanceFeatures();
+                case 'data':
+                  _openDataTools();
+                case 'settings':
+                  _openSettings();
+              }
+            },
+            itemBuilder: (menuContext) => [
+              const PopupMenuItem(
+                value: 'calculator',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.calculate_outlined),
+                  title: Text('Kalkulator'),
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'finance',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.auto_graph_rounded),
+                  title: Text('Fitur keuangan'),
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'data',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.folder_open_rounded),
+                  title: Text('Data dan laporan'),
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'settings',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.menu_rounded),
+                  title: Text('Pengaturan'),
+                ),
+              ),
+            ],
           ),
-          IconButton(
-            tooltip: 'Pengaturan',
-            onPressed: _openSettings,
-            icon: const Icon(Icons.menu_rounded),
-          ),
-          const SizedBox(width: 10),
         ],
       ),
-      body: SafeArea(
-        top: false,
-        child: _isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : AnimatedSwitcher(
-                duration: const Duration(milliseconds: 280),
-                transitionBuilder: (child, animation) => FadeTransition(
-                  opacity: animation,
-                  child: SlideTransition(
-                    position: Tween<Offset>(
-                      begin: const Offset(0.03, 0),
-                      end: Offset.zero,
-                    ).animate(animation),
-                    child: child,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const LiquidGlassBackground(),
+          SafeArea(
+            top: false,
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 280),
+                    transitionBuilder: (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0.03, 0),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
+                      ),
+                    ),
+                    child: _buildCurrentTab(),
                   ),
-                ),
-                child: _buildCurrentTab(),
-              ),
+          ),
+        ],
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: LiquidGlassBottomBar(
         selectedIndex: _tab.index,
         onDestinationSelected: (index) =>
             setState(() => _tab = FinanceTab.values[index]),
@@ -2135,29 +2187,41 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
   Widget? _buildFab(ColorScheme colors) {
     final isDebt = _tab == FinanceTab.debts;
     final isSavings = _tab == FinanceTab.savings;
-    return FloatingActionButton.extended(
-      heroTag: 'finance-fab',
+    // Liquid Glass button (web button:true): tint primer/mint,
+    // hover brightens, press flattens bevel. Padding bawah ListView
+    // 180px mencegah FAB menutupi kartu terakhir (screenshot 4).
+    return LiquidGlassButton(
       onPressed: isDebt
           ? _showDebtForm
           : isSavings
           ? _openSavings
           : _showExpenseForm,
-      backgroundColor: isDebt ? semanticMint : colors.primary,
-      foregroundColor: Colors.white,
-      icon: Icon(
-        isDebt
-            ? Icons.add_card_rounded
-            : isSavings
-            ? Icons.savings_rounded
-            : Icons.add_rounded,
-      ),
-      label: Text(
-        isDebt
-            ? 'Tambah hutang'
-            : isSavings
-            ? 'Tambah tabungan'
-            : 'Catat pengeluaran',
-        style: const TextStyle(fontWeight: FontWeight.w700),
+      tint: isDebt ? semanticMint : colors.primary,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            isDebt
+                ? Icons.add_card_rounded
+                : isSavings
+                ? Icons.savings_rounded
+                : Icons.add_rounded,
+            color: colors.onSurface,
+            size: 20,
+          ),
+          const SizedBox(width: 7),
+          Text(
+            isDebt
+                ? 'Tambah hutang'
+                : isSavings
+                ? 'Tambah tabungan'
+                : 'Catat pengeluaran',
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              color: colors.onSurface,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -2187,40 +2251,43 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
     );
     return ListView(
       key: key,
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 108),
+      padding: const EdgeInsets.fromLTRB(20, 96, 20, 180),
       children: [
         PageHeading(
           title: 'Tabungan',
           subtitle: 'Tujuan yang ingin kamu wujudkan',
         ),
         const SizedBox(height: 16),
-        Card(
-          color: colors.primary,
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Total terkumpul',
-                  style: TextStyle(color: Colors.white70, fontSize: 12),
+        LiquidGlassCard(
+          tint: colors.primary,
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Total terkumpul',
+                style: TextStyle(
+                  color: colors.onSurface.withValues(alpha: 0.66),
+                  fontSize: 12,
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  formatCurrency(saved),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 25,
-                    fontWeight: FontWeight.w900,
-                  ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                formatCurrency(saved),
+                style: TextStyle(
+                  color: colors.onSurface,
+                  fontSize: 25,
+                  fontWeight: FontWeight.w900,
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  'dari ${formatCurrency(target)} total target',
-                  style: const TextStyle(color: Colors.white70),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'dari ${formatCurrency(target)} total target',
+                style: TextStyle(
+                  color: colors.onSurface.withValues(alpha: 0.66),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 14),
@@ -2248,7 +2315,7 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
       key: key,
       onRefresh: _loadData,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 108),
+        padding: const EdgeInsets.fromLTRB(20, 96, 20, 180),
         children: [
           Text(
             'Halo, yuk lebih sadar finansial.',
@@ -2338,17 +2405,10 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
     final hasAllowance = _pocketMoney > 0;
     final remaining = _remainingPocketMoney;
     final isOver = remaining < 0;
-    return InkWell(
+    return LiquidGlassCard(
       onTap: _editPocketMoney,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(17, 15, 13, 15),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: colors.outline.withValues(alpha: 0.78)),
-        ),
-        child: Row(
+      padding: const EdgeInsets.fromLTRB(17, 15, 13, 15),
+      child: Row(
           children: [
             Container(
               width: 38,
@@ -2413,7 +2473,6 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
             ),
           ],
         ),
-      ),
     );
   }
 
@@ -2440,20 +2499,11 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
           ],
         ),
         if (active.isEmpty)
-          InkWell(
+          LiquidGlassCard(
             onTap: _openAccounts,
-            borderRadius: BorderRadius.circular(14),
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: colors.primary.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: colors.primary.withValues(alpha: 0.2),
-                ),
-              ),
-              child: Row(
+            tint: colors.primary,
+            padding: const EdgeInsets.all(16),
+            child: Row(
                 children: [
                   Icon(Icons.add_card_rounded, color: colors.primary),
                   const SizedBox(width: 10),
@@ -2468,7 +2518,6 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
                   ),
                 ],
               ),
-            ),
           )
         else
           SizedBox(
@@ -2482,13 +2531,10 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
                 final account = active[index];
                 return SizedBox(
                   width: 214,
-                  child: Card(
-                    child: InkWell(
-                      onTap: () => _openAccountDetail(account),
-                      borderRadius: BorderRadius.circular(12),
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
+                  child: LiquidGlassCard(
+                    onTap: () => _openAccountDetail(account),
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
@@ -2532,8 +2578,6 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
                             ),
                           ],
                         ),
-                      ),
-                    ),
                   ),
                 );
               },
@@ -2549,17 +2593,11 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
       expenses: _expenses,
     );
     if (statuses.isEmpty) {
-      return InkWell(
+      return LiquidGlassCard(
         onTap: _openBudgets,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: colors.primary.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: colors.primary.withValues(alpha: 0.18)),
-          ),
-          child: Row(
+        tint: colors.primary,
+        padding: const EdgeInsets.all(16),
+        child: Row(
             children: [
               Icon(Icons.add_chart_rounded, color: colors.primary),
               const SizedBox(width: 10),
@@ -2575,7 +2613,6 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
               const Icon(Icons.chevron_right_rounded),
             ],
           ),
-        ),
       );
     }
     final status = statuses.first;
@@ -2584,13 +2621,10 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
         : status.isAlert
         ? Colors.orange
         : colors.primary;
-    return Card(
-      child: InkWell(
-        onTap: _openBudgets,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
+    return LiquidGlassCard(
+      onTap: _openBudgets,
+      padding: const EdgeInsets.all(14),
+      child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
@@ -2629,8 +2663,6 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
               ),
             ],
           ),
-        ),
-      ),
     );
   }
 
@@ -2654,23 +2686,19 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
         alignment: Alignment.center,
         child: child,
       ),
-      child: Container(
+      child: LiquidGlassCard(
+        tint: colors.primary,
         padding: const EdgeInsets.all(22),
-        decoration: BoxDecoration(
-          color: colors.primary,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: cursorOrangeDark.withValues(alpha: 0.45)),
-        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Total pengeluaran bulan ini (semua sumber dana)',
                     style: TextStyle(
-                      color: Colors.white70,
+                      color: colors.onSurface.withValues(alpha: 0.66),
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -2682,13 +2710,13 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.14),
+                    color: colors.primary.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(99),
                   ),
                   child: Text(
                     '${_expenses.length} transaksi',
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: colors.onSurface,
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                     ),
@@ -2699,21 +2727,24 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
             const SizedBox(height: 9),
             Text(
               formatCurrency(thisMonth),
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: colors.onSurface,
                 fontSize: 30,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.5,
               ),
             ),
             const SizedBox(height: 18),
-            Container(height: 1, color: Colors.white.withValues(alpha: 0.18)),
+            Container(
+              height: 1,
+              color: colors.onSurface.withValues(alpha: 0.12),
+            ),
             const SizedBox(height: 13),
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.insights_rounded,
-                  color: Colors.white70,
+                  color: colors.primary,
                   size: 18,
                 ),
                 const SizedBox(width: 7),
@@ -2721,15 +2752,15 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
                   child: Text(
                     'Catat kecil, dampaknya besar.',
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.82),
+                      color: colors.onSurface.withValues(alpha: 0.66),
                       fontSize: 12,
                     ),
                   ),
                 ),
                 Text(
                   formatCurrency(_totalExpense),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: colors.onSurface,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
@@ -2746,7 +2777,7 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
     final filtered = _filteredExpenses;
     return ListView(
       key: key,
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 108),
+      padding: const EdgeInsets.fromLTRB(20, 96, 20, 180),
       children: [
         PageHeading(
           title: 'Riwayat pengeluaran',
@@ -2755,10 +2786,9 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
         ),
         const SizedBox(height: 14),
         if (_isSelectingExpenses) ...[
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: Row(
+          LiquidGlassCard(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: Row(
                 children: [
                   IconButton(
                     tooltip: 'Selesai memilih',
@@ -2793,7 +2823,6 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
                   ),
                 ],
               ),
-            ),
           ),
           const SizedBox(height: 8),
         ] else
@@ -2891,7 +2920,7 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
     final colors = Theme.of(context).colorScheme;
     return ListView(
       key: key,
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 108),
+      padding: const EdgeInsets.fromLTRB(20, 96, 20, 180),
       children: [
         PageHeading(
           title: 'Hutang & piutang',
@@ -3119,13 +3148,8 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
   }
 
   Widget _buildDebtSummary(ColorScheme colors) {
-    return Container(
+    return LiquidGlassCard(
       padding: const EdgeInsets.all(17),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.outline.withValues(alpha: 0.65)),
-      ),
       child: Row(
         children: [
           Expanded(
@@ -3156,13 +3180,8 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
 
   Widget _buildEmptyCard(String title, String subtitle, IconData icon) {
     final colors = Theme.of(context).colorScheme;
-    return Container(
+    return LiquidGlassCard(
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 28),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.outline.withValues(alpha: 0.65)),
-      ),
       child: Column(
         children: [
           Icon(icon, size: 38, color: colors.primary.withValues(alpha: 0.7)),

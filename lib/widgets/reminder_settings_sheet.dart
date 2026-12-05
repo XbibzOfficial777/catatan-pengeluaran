@@ -62,7 +62,10 @@ class _ReminderSettingsSheetState extends State<ReminderSettingsSheet> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final maxHeight = MediaQuery.sizeOf(context).height * 0.86;
-    return SafeArea(
+    return Material(
+      color: colors.surface,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      child: SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: maxHeight),
         child: SingleChildScrollView(
@@ -195,6 +198,7 @@ class _ReminderSettingsSheetState extends State<ReminderSettingsSheet> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

@@ -304,7 +304,10 @@ class _FinanceFeaturesSheetState extends State<FinanceFeaturesSheet> {
               .toList()
               .firstOrNull;
 
-    return SafeArea(
+    return Material(
+      color: colors.surface,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      child: SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(context).height * 0.94,
@@ -713,6 +716,7 @@ class _FinanceFeaturesSheetState extends State<FinanceFeaturesSheet> {
             ],
           ),
         ),
+      ),
       ),
     );
   }
