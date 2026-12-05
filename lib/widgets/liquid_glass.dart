@@ -58,7 +58,7 @@ class LiquidGlass extends StatelessWidget {
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
     final isDark = brightness == Brightness.dark;
-    final sigma = config.blurAmount * 22.0;
+    final sigma = config.useBackdropBlur ? config.blurAmount * 12.0 : 0.0;
     final baseTint = tint ??
         (isDark ? const Color(0xFF2A2A32) : const Color(0xFFFFFFFF));
     // Bening: mostly transparent so backdrop shows through, with a
@@ -68,7 +68,8 @@ class LiquidGlass extends StatelessWidget {
       alpha: (fillAlpha + config.tintStrength * 0.10).clamp(0.0, 0.85),
     );
 
-    final panel = DecoratedBox(
+    final panel = RepaintBoundary(
+      child: DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(config.cornerRadius),
         boxShadow: [
@@ -112,6 +113,7 @@ class LiquidGlass extends StatelessWidget {
           ],
         ),
       ),
+      ),
     );
 
     if (onTap == null) return panel;
@@ -131,10 +133,11 @@ class LiquidGlassCard extends StatelessWidget {
   const LiquidGlassCard({
     super.key,
     required this.child,
-    this.config = LiquidGlassConfig.clear,
+    this.config = LiquidGlassConfig.clearLight,
     this.padding = const EdgeInsets.all(16),
     this.tint,
     this.onTap,
+    this.enableBlur = false,
   });
 
   final Widget child;
@@ -143,10 +146,16 @@ class LiquidGlassCard extends StatelessWidget {
   final Color? tint;
   final VoidCallback? onTap;
 
+  /// Blur backdrop asli hanya untuk kartu hero (sedikit, di atas).
+  /// Kartu di list scroll biarkan false agar ringan.
+  final bool enableBlur;
+
   @override
   Widget build(BuildContext context) {
     return LiquidGlass(
-      config: config,
+      config: enableBlur
+          ? config.copyWith(useBackdropBlur: true)
+          : config.copyWith(useBackdropBlur: false),
       padding: padding,
       tint: tint,
       onTap: onTap,
@@ -369,7 +378,19 @@ class LiquidGlassBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return SafeArea(
+    // Bisa digeser: swipe kiri/kanan pada bar untuk pindah tab
+    // (seperti referensi tab indicator yang bisa digeser), selain tap.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onHorizontalDragEnd: (details) {
+        final v = details.primaryVelocity ?? 0;
+        if (v < -40 && selectedIndex < destinations.length - 1) {
+          onDestinationSelected(selectedIndex + 1);
+        } else if (v > 40 && selectedIndex > 0) {
+          onDestinationSelected(selectedIndex - 1);
+        }
+      },
+      child: SafeArea(
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
@@ -393,6 +414,7 @@ class LiquidGlassBottomBar extends StatelessWidget {
           ),
           ),
         ),
+      ),
       ),
     );
   }

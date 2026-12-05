@@ -182,6 +182,81 @@ void main() {
       expect(cardSize.height, lessThan(120));
     });
 
+    test('clearLight preset has no backdrop blur (ringan untuk list)', () {
+      expect(LiquidGlassConfig.clearLight.useBackdropBlur, isFalse);
+      expect(LiquidGlassConfig.clear.useBackdropBlur, isTrue);
+    });
+
+    testWidgets('LiquidGlassCard default is light (no BackdropFilter)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: LiquidGlassCard(child: Text('Ringan')),
+          ),
+        ),
+      );
+      expect(find.byType(BackdropFilter), findsNothing);
+    });
+
+    testWidgets('LiquidGlassCard enableBlur:true uses BackdropFilter', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: LiquidGlassCard(
+              enableBlur: true,
+              child: Text('Hero'),
+            ),
+          ),
+        ),
+      );
+      expect(find.byType(BackdropFilter), findsWidgets);
+    });
+
+    testWidgets('Bottom bar can be swiped to switch tab', (tester) async {
+      var selected = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            bottomNavigationBar: LiquidGlassBottomBar(
+              selectedIndex: selected,
+              onDestinationSelected: (i) => selected = i,
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  label: 'Ringkasan',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.receipt_outlined),
+                  label: 'Pengeluaran',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.handshake_outlined),
+                  label: 'Hutang',
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.drag(
+        find.byType(LiquidGlassBottomBar),
+        const Offset(-120, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(selected, 1);
+      await tester.drag(
+        find.byType(LiquidGlassBottomBar),
+        const Offset(120, 0),
+      );
+      await tester.pumpAndSettle();
+      // selectedIndex prop masih 0 di test (stateless), drag kanan dari 0 tidak pindah
+      expect(selected, 1);
+    });
+
     testWidgets('LiquidGlassAppBar fits narrow screen without overflow', (
       tester,
     ) async {

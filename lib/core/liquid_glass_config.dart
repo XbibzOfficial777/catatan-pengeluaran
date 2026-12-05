@@ -34,10 +34,11 @@ class LiquidGlassConfig {
     this.floating = false,
     this.button = false,
     this.bevelMode = 0,
+    this.useBackdropBlur = true,
   });
 
   /// Background blur strength (0 = sharp, 1 = maximum blur).
-  /// Web: Gaussian blur passes over `u_blurTex`. Flutter: sigma = blur * 22.
+  /// Web: Gaussian blur passes over `u_blurTex`. Flutter: sigma = blur * 12.
   final double blurAmount;
 
   /// How much the glass bends the image behind it.
@@ -95,6 +96,15 @@ class LiquidGlassConfig {
   /// Pair mode 1 with `cornerRadius == zRadius` for a half-sphere.
   final int bevelMode;
 
+  /// Pakai BackdropFilter blur asli. MATIKAN untuk kartu di dalam
+  /// ListView scroll (tile pengeluaran/hutang, metric, akun, dll):
+  /// BackdropFilter per kartu sangat berat di Android low-end dan
+  /// membuat scroll patah-patah. Kartu ringan tetap bening lewat
+  /// tint translusen + painter bevel, tanpa blur backdrop.
+  /// Blur hanya untuk chrome melayang: AppBar, bottom bar, FAB,
+  /// dan kartu hero (Uang Saku / Total Pengeluaran).
+  final bool useBackdropBlur;
+
   /// Exact defaults from `defaults.ts` (`DEFAULTS`).
   static const defaults = LiquidGlassConfig();
 
@@ -118,6 +128,7 @@ class LiquidGlassConfig {
     bool? floating,
     bool? button,
     int? bevelMode,
+    bool? useBackdropBlur,
   }) {
     return LiquidGlassConfig(
       blurAmount: blurAmount ?? this.blurAmount,
@@ -139,6 +150,7 @@ class LiquidGlassConfig {
       floating: floating ?? this.floating,
       button: button ?? this.button,
       bevelMode: bevelMode ?? this.bevelMode,
+      useBackdropBlur: useBackdropBlur ?? this.useBackdropBlur,
     );
   }
 
@@ -163,6 +175,28 @@ class LiquidGlassConfig {
     shadowOpacity: 0.16,
     shadowSpread: 14,
     shadowOffsetY: 6,
+  );
+
+  /// Bening ringan — untuk kartu di dalam list scroll. Sama beningnya
+  /// secara visual (tint + bevel + specular), tapi TANPA BackdropFilter
+  /// sehingga scroll tetap 60fps di HP low-end. Ini preset default
+  /// untuk LiquidGlassCard di tile/list.
+  static const clearLight = LiquidGlassConfig(
+    blurAmount: 0.12,
+    refraction: 0.69,
+    chromAberration: 0.04,
+    edgeHighlight: 0.18,
+    specular: 0.22,
+    fresnel: 1.0,
+    cornerRadius: 20,
+    zRadius: 14,
+    opacity: 1.0,
+    tintStrength: 0.05,
+    brightness: 0.01,
+    shadowOpacity: 0.10,
+    shadowSpread: 8,
+    shadowOffsetY: 3,
+    useBackdropBlur: false,
   );
 
   /// Frosted — stronger blur, softer edges.

@@ -2259,6 +2259,7 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
         ),
         const SizedBox(height: 16),
         LiquidGlassCard(
+          enableBlur: true,
           tint: colors.primary,
           padding: const EdgeInsets.all(18),
           child: Column(
@@ -2406,6 +2407,7 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
     final remaining = _remainingPocketMoney;
     final isOver = remaining < 0;
     return LiquidGlassCard(
+      enableBlur: true,
       onTap: _editPocketMoney,
       padding: const EdgeInsets.fromLTRB(17, 15, 13, 15),
       child: Row(
@@ -2687,6 +2689,7 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
         child: child,
       ),
       child: LiquidGlassCard(
+        enableBlur: true,
         tint: colors.primary,
         padding: const EdgeInsets.all(22),
         child: Column(

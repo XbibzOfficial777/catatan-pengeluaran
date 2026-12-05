@@ -2,6 +2,13 @@
 
 Semua perubahan penting pada **Catatan Pengeluaran** dicatat di dokumen ini.
 
+## [1.6.2] - 2026-12-05
+
+### Improved
+
+- UI jauh lebih ringan: kartu di dalam list (pengeluaran, hutang, metric, akun, anggaran) kini memakai glass bening ringan tanpa BackdropFilter blur mahal, sehingga scroll mulus di HP low-end. Blur asli hanya untuk AppBar, bottom bar, FAB, dan kartu hero.
+- Bottom bar bisa digeser: swipe kiri/kanan pada pill glass untuk pindah tab (Ringkasan/Pengeluaran/Hutang/Tabungan), selain tap seperti referensi liquid glass.
+
 ## [1.6.1] - 2026-12-05
 
 ### Fixed
