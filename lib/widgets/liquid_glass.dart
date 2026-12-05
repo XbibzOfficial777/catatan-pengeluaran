@@ -374,10 +374,10 @@ class LiquidGlassBottomBar extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
         child: SizedBox(
-          height: 64,
+          height: 72,
           child: LiquidGlass(
           config: LiquidGlassConfig.pill,
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
           child: Row(
             children: [
               for (var i = 0; i < destinations.length; i++)
@@ -421,7 +421,7 @@ class _GlassTab extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOut,
-        padding: const EdgeInsets.symmetric(vertical: 7),
+        padding: const EdgeInsets.symmetric(vertical: 4),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(999),
           color: selected
