@@ -2,6 +2,12 @@
 
 Semua perubahan penting pada **Catatan Pengeluaran** dicatat di dokumen ini.
 
+## [1.6.3] - 2026-12-05
+
+### Improved
+
+- Halaman utama kini bisa digeser: swipe kiri/kanan di konten untuk pindah tab Ringkasan ↔ Pengeluaran ↔ Hutang ↔ Tabungan, tidak harus tap bottom bar atau menggeser pill glass-nya.
+
 ## [1.6.2] - 2026-12-05
 
 ### Improved

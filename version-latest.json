@@ -1,8 +1,8 @@
 {
-  "version": "1.6.2",
-  "versionCode": 2023,
-  "baseVersionCode": 23,
-  "releaseNotes": "UI jauh lebih ringan: kartu di list tidak lagi memakai blur backdrop berat, scroll mulus di HP low-end. Bottom bar liquid glass kini bisa digeser (swipe kiri/kanan) untuk pindah tab Ringkasan/Pengeluaran/Hutang/Tabungan, selain tap.",
+  "version": "1.6.3",
+  "versionCode": 2024,
+  "baseVersionCode": 24,
+  "releaseNotes": "Tab Ringkasan/Pengeluaran/Hutang/Tabungan kini bisa digeser: swipe kiri/kanan di halaman maupun di bottom bar liquid glass. UI tetap ringan tanpa blur backdrop berat di list, jadi scroll mulus.",
   "universalApkUrl": "https://github.com/XbibzOfficial777/catatan-pengeluaran/releases/latest/download/Catatan-Pengeluaran-universal.apk",
   "arm64ApkUrl": "https://github.com/XbibzOfficial777/catatan-pengeluaran/releases/latest/download/Catatan-Pengeluaran-arm64-v8a.apk"
 }
