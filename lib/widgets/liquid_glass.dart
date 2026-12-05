@@ -363,7 +363,7 @@ class _Blob extends StatelessWidget {
 /// Floating liquid-glass bottom bar (iOS-style tab bar), replacing
 /// the solid `NavigationBar`. Selected destination gets a glass
 /// pill indicator, like the demo's `#glass-tab-indicator`.
-class LiquidGlassBottomBar extends StatelessWidget {
+class LiquidGlassBottomBar extends StatefulWidget {
   const LiquidGlassBottomBar({
     super.key,
     required this.selectedIndex,
@@ -376,20 +376,33 @@ class LiquidGlassBottomBar extends StatelessWidget {
   final List<NavigationDestination> destinations;
 
   @override
+  State<LiquidGlassBottomBar> createState() => _LiquidGlassBottomBarState();
+}
+
+class _LiquidGlassBottomBarState extends State<LiquidGlassBottomBar> {
+  double _dragAccum = 0;
+
+  @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     // Bisa digeser: swipe kiri/kanan pada bar untuk pindah tab
     // (seperti referensi tab indicator yang bisa digeser), selain tap.
+    // Pakai akumulasi delta drag (bukan hanya velocity di akhir) agar
+    // geseran pelan maupun fling sama-sama terdeteksi.
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onHorizontalDragEnd: (details) {
-        final v = details.primaryVelocity ?? 0;
-        if (v < -40 && selectedIndex < destinations.length - 1) {
-          onDestinationSelected(selectedIndex + 1);
-        } else if (v > 40 && selectedIndex > 0) {
-          onDestinationSelected(selectedIndex - 1);
+      onHorizontalDragUpdate: (details) {
+        _dragAccum += details.delta.dx;
+        if (_dragAccum < -56 && widget.selectedIndex < widget.destinations.length - 1) {
+          widget.onDestinationSelected(widget.selectedIndex + 1);
+          _dragAccum = 0;
+        } else if (_dragAccum > 56 && widget.selectedIndex > 0) {
+          widget.onDestinationSelected(widget.selectedIndex - 1);
+          _dragAccum = 0;
         }
       },
+      onHorizontalDragEnd: (_) => _dragAccum = 0,
+      onHorizontalDragCancel: () => _dragAccum = 0,
       child: SafeArea(
       top: false,
       child: Padding(
@@ -401,13 +414,13 @@ class LiquidGlassBottomBar extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
           child: Row(
             children: [
-              for (var i = 0; i < destinations.length; i++)
+              for (var i = 0; i < widget.destinations.length; i++)
                 Expanded(
                   child: _GlassTab(
-                    destination: destinations[i],
-                    selected: i == selectedIndex,
+                    destination: widget.destinations[i],
+                    selected: i == widget.selectedIndex,
                     colors: colors,
-                    onTap: () => onDestinationSelected(i),
+                    onTap: () => widget.onDestinationSelected(i),
                   ),
                 ),
             ],
