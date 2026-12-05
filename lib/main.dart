@@ -369,6 +369,10 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
   bool _privacyEnabled = false;
   double _pocketMoney = 0;
   FinanceTab _tab = FinanceTab.overview;
+
+  /// Akumulasi geser horizontal pada halaman supaya swipe pelan
+  /// (bukan fling) tetap pindah tab.
+  double _pageDragAccum = 0;
   bool _isLoading = true;
   String _languageCode = 'id';
   String _cacheInfoLabel = 'menghitung...';
@@ -2148,7 +2152,23 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
                         child: child,
                       ),
                     ),
-                    child: _buildCurrentTab(),
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.translucent,
+                      onHorizontalDragStart: (_) => _pageDragAccum = 0,
+                      onHorizontalDragUpdate: (details) {
+                        _pageDragAccum += details.delta.dx;
+                        if (_pageDragAccum < -60) {
+                          _pageDragAccum = 0;
+                          _switchTabByDelta(1);
+                        } else if (_pageDragAccum > 60) {
+                          _pageDragAccum = 0;
+                          _switchTabByDelta(-1);
+                        }
+                      },
+                      onHorizontalDragEnd: (_) => _pageDragAccum = 0,
+                      onHorizontalDragCancel: () => _pageDragAccum = 0,
+                      child: _buildCurrentTab(),
+                    ),
                   ),
           ),
         ],
@@ -2224,6 +2244,13 @@ class _FinanceHomePageState extends State<FinanceHomePage> {
         ],
       ),
     );
+  }
+
+  /// Pindah tab sesuai arah swipe (delta +1 = tab berikutnya).
+  void _switchTabByDelta(int delta) {
+    final next = (_tab.index + delta).clamp(0, FinanceTab.values.length - 1);
+    if (next == _tab.index) return;
+    setState(() => _tab = FinanceTab.values[next]);
   }
 
   Widget _buildCurrentTab() {
